@@ -271,13 +271,24 @@ async function watch() {
       const response = await fetch("/api/updates", {
         headers: { Authorization: "Bearer " + token },
       });
-      if (response.ok && response.body) {
-        for await (const part of response.body) {
-          if (!busy) await refresh();
+      if (!response.ok || !response.body) throw Error("Stream unavailable");
+      let pending = "";
+      for await (const part of response.body.pipeThrough(
+        new TextDecoderStream(),
+      )) {
+        pending += part;
+        const frames = pending.split("\n\n");
+        pending = frames.pop();
+        for (const frame of frames) {
+          const event = JSON.parse(frame.slice(6));
+          if (me.orders[0]?.order_id !== event.order_id) return;
+          if (!busy && me.orders[0].status !== event.status) await refresh();
         }
       }
+      if (!busy) await refresh();
     }
   } catch {
+    if (!busy) await refresh().catch(() => {});
   } finally {
     setTimeout(watch, 2500);
   }

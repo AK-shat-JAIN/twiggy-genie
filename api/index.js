@@ -133,16 +133,19 @@ app.get("/api/updates", async (req, res) => {
   if (!current) return res.sendStatus(204);
   res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
   res.flushHeaders();
-  res.set("Cache-Control", "private, no-store");
   const token = req.headers.authorization.split(" ")[1];
   const start = Date.now();
   let status;
-  while (!res.destroyed && Date.now() - start < 45000) {
+  while (!res.destroyed && Date.now() - start < 20000) {
     const row = await read(token);
     if (!row || row.state.orders[0]?.order_id !== current.order_id) break;
     const o = run(row.state, "track_order", { order_id: current.order_id });
     if (status !== o.status)
-      res.write("data: " + JSON.stringify({ status: o.status }) + "\n\n");
+      res.write(
+        "data: " +
+          JSON.stringify({ order_id: o.order_id, status: o.status }) +
+          "\n\n",
+      );
     status = o.status;
     if (["DELIVERED", "CANCELLED"].includes(status)) break;
     await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -211,5 +214,8 @@ function errorText(e) {
       ? "Request failed. Check account or database configuration."
       : e.message;
 }
-app.use((e, req, res, next) => res.status(400).json({ error: errorText(e) }));
+app.use((e, req, res, next) => {
+  if (res.headersSent) return res.end();
+  res.status(400).json({ error: errorText(e) });
+});
 module.exports = app;
