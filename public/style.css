@@ -1,0 +1,299 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #faf9f5;
+  color: #25271f;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+header,
+main,
+h2,
+#ask,
+#cards,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+header {
+  padding: 20px 6%;
+  border-bottom: 1px solid #e6e4dd;
+  background: white;
+}
+strong {
+  font-size: 25px;
+  letter-spacing: -1.4px;
+  margin-right: auto;
+}
+strong span,
+small,
+em {
+  color: #e34b18;
+}
+i,
+.hot {
+  background: #ee511f;
+  color: white;
+}
+i {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  font-style: normal;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 15px;
+  background: #f4f3ee;
+  border-radius: 30px;
+  transition: 0.2s;
+}
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(0.95);
+}
+button:disabled {
+  opacity: 0.5;
+}
+#user {
+  background: #282b22;
+  color: white;
+}
+main {
+  max-width: 1240px;
+  margin: 4vw auto;
+  padding: 0 4%;
+  align-items: flex-start;
+  gap: 5%;
+}
+section {
+  width: 64%;
+}
+aside {
+  width: 31%;
+  position: sticky;
+  top: 12px;
+}
+article,
+dialog,
+#ask {
+  border-radius: 24px;
+  border: 1px solid #e8e5dc;
+  background: white;
+  padding: 24px;
+  box-shadow: 0 6px 25px #46311606;
+  margin-bottom: 18px;
+}
+h2 {
+  font-size: 19px;
+  margin: 0 0 18px;
+  letter-spacing: -0.6px;
+  justify-content: space-between;
+}
+h1 {
+  font-size: clamp(44px, 5.2vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+  margin: 18px 0;
+}
+em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+small {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+p,
+footer,
+details {
+  color: #706f66;
+  line-height: 1.55;
+}
+#cards {
+  margin: 30px 0;
+}
+#cards button {
+  flex: 1;
+  border-radius: 20px;
+  background: white;
+  padding: 0 0 16px;
+  text-align: left;
+  overflow: hidden;
+  border: 1px solid #eeeae2;
+}
+img {
+  width: 100%;
+  height: clamp(90px, 11vw, 150px);
+  object-fit: cover;
+  display: block;
+  margin-bottom: 14px;
+}
+#cards b {
+  padding-left: 12px;
+}
+#ask {
+  position: sticky;
+  bottom: 10px;
+  padding: 10px 12px 10px 22px;
+  box-shadow: 0 8px 26px #46280f10;
+  margin: 24px 0 10px;
+  gap: 6px;
+}
+#ask input {
+  flex: 1;
+  outline: none;
+}
+#ask:focus-within {
+  border-color: coral;
+}
+#ask button {
+  font-size: 22px;
+  width: 48px;
+  height: 48px;
+}
+footer {
+  text-align: center;
+  font-size: 12px;
+}
+.empty {
+  text-align: center;
+  padding: 28px 0;
+  font-size: 14px;
+}
+.empty svg {
+  display: block;
+  margin: 0 auto 20px;
+  width: 84px;
+}
+.line {
+  justify-content: space-between;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.line button {
+  padding: 6px 10px;
+}
+#basket .hot {
+  width: 100%;
+}
+#count {
+  background: #ffebe2;
+  color: #b74114;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.bubble {
+  padding: 16px 20px;
+  border-radius: 20px;
+  max-width: 89%;
+  margin: 12px 0;
+  background: white;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.mine {
+  background: #292c24;
+  color: white;
+  width: fit-content;
+  margin-left: auto;
+}
+details {
+  font-size: 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+dialog {
+  width: min(430px, 95%);
+  margin: auto;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #211d1580;
+}
+label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+label input,
+select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: #f7f6f2;
+  border-radius: 10px;
+  font-size: 16px;
+}
+#close {
+  float: right;
+}
+#warn {
+  color: #b84010;
+}
+@media (max-width: 800px) {
+  main {
+    display: block;
+    margin: 32px auto;
+  }
+  section,
+  aside {
+    width: 100%;
+    position: static;
+  }
+  aside {
+    margin-top: 26px;
+  }
+  header {
+    padding: 14px 4%;
+    gap: 6px;
+  }
+  strong {
+    font-size: 19px;
+  }
+  i {
+    height: 30px;
+    width: 30px;
+    border-radius: 10px;
+  }
+  button {
+    padding: 10px;
+    font-size: 12px;
+  }
+  #cards {
+    gap: 6px;
+  }
+  #cards b {
+    padding-left: 6px;
+  }
+  #ask {
+    padding-left: 12px;
+  }
+  #ask button {
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+  }
+  #city {
+    font-size: 11px;
+  }
+}

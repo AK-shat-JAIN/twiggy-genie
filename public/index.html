@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Twiggy Genie · Food concierge</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i>✦</i> twiggy<span>genie</span></strong
+      ><button id="city">⌖ Bengaluru</button><button id="user">Sign in</button>
+    </header>
+    <main>
+      <section>
+        <div id="intro">
+          <small>✦ &nbsp; YOUR FOOD CONCIERGE</small>
+          <h1>What are you<br />in the mood <em>for?</em></h1>
+          <p>Tell me your cravings, budget or dietary needs.</p>
+          <div id="cards"></div>
+        </div>
+        <div id="feed" aria-live="polite"></div>
+        <form id="ask">
+          <input
+            id="msg"
+            placeholder="Try “Spicy veg food under ₹300”"
+            required
+            maxlength="700"
+            autocomplete="off"
+            aria-label="Message Genie"
+          /><button type="button" id="mic" title="Voice input">🎙</button
+          ><button class="hot" aria-label="Send">↑</button>
+        </form>
+        <footer>
+          Check ingredients with the kitchen for severe allergies. · Simulated
+          orders
+        </footer>
+      </section>
+      <aside>
+        <article>
+          <h2>Your cart <span id="count"></span></h2>
+          <div id="basket"></div>
+        </article>
+        <article id="orders" hidden></article>
+        <article>
+          <h2>Your preferences</h2>
+          <p id="pref"></p>
+          <button id="edit">Edit profile →</button>
+          <button id="voice">Audio off</button>
+        </article>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <form id="settings">
+        <button type="button" id="close">×</button>
+        <h2>Make Genie yours</h2>
+        <div id="auth">
+          <label
+            >Email<input
+              type="email"
+              name="email"
+              autocomplete="email" /></label
+          ><label
+            >Password<input
+              name="password"
+              type="password"
+              minlength="8"
+              autocomplete="current-password"
+          /></label>
+        </div>
+        <label
+          >City<select name="city">
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Chennai</option>
+            <option>Hyderabad</option>
+            <option>Pune</option>
+          </select></label
+        >
+        <label
+          >Delivery address<input
+            name="address"
+            placeholder="Optional street address"
+        /></label>
+        <label
+          >Diet<select name="diet">
+            <option value="veg">Vegetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+            <option value="eggetarian">Eggetarian</option>
+            <option value="jain">Jain</option>
+          </select></label
+        >
+        <label
+          >Allergens<input name="allergens" placeholder="peanut, dairy, gluten"
+        /></label>
+        <label
+          >Budget (₹)<input
+            type="number"
+            name="budget"
+            min="1"
+            value="500"
+            required
+        /></label>
+        <p id="warn"></p>
+        <button class="hot" value="profile" id="save">Save & clear cart</button>
+        <button value="login" id="login">Log in</button>
+        <button value="signup" id="join">Sign up</button>
+      </form>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
