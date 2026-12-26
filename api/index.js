@@ -42,7 +42,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
           ),
         "Invalid login",
       );
-      const token = require("../store").issue(email);
+      const token = require("../store").issue(email, !!row.key);
       await save(row, token);
       return res.json({ token });
     }
