@@ -251,6 +251,17 @@ function run(u, name, args = {}) {
       else delete cart[d.id];
       const s = summary({ ...u, cart });
       check(
+        s.total <= (u.constraints?.limit ?? Infinity),
+        "Exceeds your chat budget. Clear the cart to start over.",
+      );
+      const f = u.constraints?.filters;
+      if (f && q)
+        check(
+          safe(d, f.diet || "nonveg", f.exclude_allergens || []) &&
+            s.eta_minutes <= (f.max_eta ?? Infinity),
+          "Outside the requested preferences",
+        );
+      check(
         s.items.every((x) => x.restaurant_id === d.restaurant_id),
         "Use one restaurant per cart",
       );

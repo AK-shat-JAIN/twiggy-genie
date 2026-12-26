@@ -212,14 +212,25 @@ async function start() {
       await api("eval/token", { city: "Bengaluru", diet: "veg" })
     ).token;
   await refresh();
-  setInterval(() => {
-    if (
-      !busy &&
-      me.orders.length &&
-      !["DELIVERED", "CANCELLED"].includes(me.orders[0].status)
-    )
-      refresh().catch(() => {});
-  }, 5000);
+  watch();
+}
+async function watch() {
+  try {
+    const o = me.orders[0];
+    if (o && !["DELIVERED", "CANCELLED"].includes(o.status)) {
+      const response = await fetch("/api/updates", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (response.ok && response.body) {
+        for await (const part of response.body) {
+          if (!busy) await refresh();
+        }
+      }
+    }
+  } catch {
+  } finally {
+    setTimeout(watch, 2500);
+  }
 }
 start().catch((e) => {
   bubble(e.message);

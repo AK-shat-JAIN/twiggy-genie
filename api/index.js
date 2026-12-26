@@ -110,6 +110,27 @@ app.post("/mcp", async (req, res) => {
   await transport.handleRequest(req, res, req.body);
 });
 app.all("/mcp", (req, res) => res.sendStatus(405));
+// Hold one short stream per active order. Re-read before publishing to observe cancellations.
+app.get("/api/updates", async (req, res) => {
+  const current = req.row.state.orders[0];
+  if (!current) return res.sendStatus(204);
+  res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+  res.flushHeaders();
+  const token = req.headers.authorization.split(" ")[1];
+  const start = Date.now();
+  let status;
+  while (!res.destroyed && Date.now() - start < 45000) {
+    const row = await read(token);
+    if (!row || row.state.orders[0]?.order_id !== current.order_id) break;
+    const o = run(row.state, "track_order", { order_id: current.order_id });
+    if (status !== o.status)
+      res.write("data: " + JSON.stringify({ status: o.status }) + "\n\n");
+    status = o.status;
+    if (["DELIVERED", "CANCELLED"].includes(status)) break;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  res.end();
+});
 app.get("/api/me", (req, res) =>
   res.json({
     profile: req.row.state.p,
