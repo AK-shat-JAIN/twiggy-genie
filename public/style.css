@@ -297,3 +297,16 @@ select {
     font-size: 11px;
   }
 }
+#voiceStatus {
+  text-align: center;
+  color: #85401d;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+#mic[aria-pressed="true"] {
+  color: white;
+  background: #bd321a;
+}
+#mic svg {
+  vertical-align: middle;
+}

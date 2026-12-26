@@ -43,6 +43,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
         "Invalid login",
       );
       const token = require("../store").issue(email, !!row.key);
+      delete row.state.preview;
       await save(row, token);
       return res.json({ token });
     }
@@ -55,6 +56,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
   });
 });
 app.use(async (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
   const token = req.headers.authorization?.match(
     /^Bearer ((?:[a-f0-9]{64}){1,2})$/i,
   )?.[1];
@@ -63,6 +65,16 @@ app.use(async (req, res, next) => {
   req.row = row;
   next();
 });
+app.post("/api/logout", async (req, res) => {
+  delete req.row.state.preview;
+  await save(req.row, require("../store").issue(req.row.email, !!req.row.key));
+  res.json({ ok: true });
+});
+app.post(
+  "/api/transcribe",
+  express.raw({ type: "audio/wav", limit: "670kb" }),
+  require("../transcribe"),
+);
 const descriptions = {
   add_to_cart:
     "Add by dish_id. Use mode set with quantity 0 to remove or swap with replace_id.",
@@ -116,6 +128,7 @@ app.get("/api/updates", async (req, res) => {
   if (!current) return res.sendStatus(204);
   res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
   res.flushHeaders();
+  res.set("Cache-Control", "private, no-store");
   const token = req.headers.authorization.split(" ")[1];
   const start = Date.now();
   let status;

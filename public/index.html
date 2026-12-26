@@ -28,9 +28,28 @@
             maxlength="700"
             autocomplete="off"
             aria-label="Message Genie"
-          /><button type="button" id="mic" title="Voice input">🎙</button
+          /><button
+            type="button"
+            id="mic"
+            title="Voice input"
+            aria-label="Record voice message"
+            aria-pressed="false"
+          >
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6" />
+            </svg></button
           ><button class="hot" aria-label="Send">↑</button>
         </form>
+        <div id="voiceStatus" role="status"></div>
         <footer>
           Check ingredients with the kitchen for severe allergies. · Simulated
           orders
@@ -109,5 +128,6 @@
       </form>
     </dialog>
     <script src="/app.js"></script>
+    <script src="/voice.js"></script>
   </body>
 </html>

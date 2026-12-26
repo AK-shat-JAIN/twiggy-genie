@@ -104,7 +104,13 @@ async function refresh() {
   }
 }
 async function ask(message) {
-  if (busy || !message.trim()) return;
+  if (
+    busy ||
+    !message.trim() ||
+    $("mic").getAttribute("aria-pressed") === "true"
+  )
+    return;
+  $("voiceStatus").textContent = "";
   busy = true;
   $("msg").value = "";
   $("intro").hidden = true;
@@ -153,8 +159,14 @@ $("ask").onsubmit = (e) => {
   ask($("msg").value);
 };
 $("edit").onclick = $("city").onclick = () => openForm(false);
-$("user").onclick = () => {
+$("user").onclick = async () => {
   if (localStorage.member) {
+    try {
+      await api("logout", {});
+    } catch {
+      bubble("Unable to log out. Please retry.");
+      return;
+    }
     localStorage.removeItem("member");
     localStorage.removeItem("token");
     location.reload();
@@ -198,14 +210,7 @@ $("settings").onsubmit = async (e) => {
 $("voice").onclick = () => {
   $("voice").textContent = (spoken = !spoken) ? "Audio on" : "Audio off";
 };
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("mic").hidden = !Speech;
-$("mic").onclick = () => {
-  const s = new Speech();
-  s.lang = "en-IN";
-  s.onresult = (e) => ($("msg").value = e.results[0][0].transcript);
-  s.start();
-};
+$("voice").hidden = !window.speechSynthesis;
 async function start() {
   if (!token)
     token = localStorage.token = (
