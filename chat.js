@@ -217,10 +217,21 @@ module.exports = async function chat(u, message, send) {
     Math.min(limit, u.p.budget) -
     cart.total +
     (swap ? last.price * last.quantity : 0);
+  // A broad craving is a filter, never a literal dish-name substring.
+  const broad =
+    /^(something |order something )?(spicy|teekha|tikha|light|vegetarian|veg|jain|healthy|quick|mild)\b/.test(
+      food,
+    ) &&
+    !query &&
+    !shop &&
+    !cuisine &&
+    !food.match(
+      /bowl|roll|chai|soup|curry|paratha|vada|chaat|bhel|bhaji|upma|sambar|custard|brownie|jamun|rasmalai/,
+    );
   const search = {
     ...f,
-    query: shop || query || ai.query,
-    cuisine: cuisine || ai.cuisine,
+    query: shop || query || (broad ? undefined : ai.query),
+    cuisine: cuisine || (broad ? undefined : ai.cuisine),
     max_price: Math.min(remaining / q, ai.max_price ?? Infinity),
     min_spice: /less spicy|milder/.test(t)
       ? undefined
