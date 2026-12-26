@@ -59,6 +59,8 @@
     return bytes;
   }
   async function upload(blob) {
+    mic.disabled = true;
+    mic.setAttribute("aria-pressed", "true");
     status.textContent = "Transcribing…";
     try {
       const audio = await wav(blob);
@@ -81,6 +83,15 @@
         e.name === "Error"
           ? e.message
           : "Could not read audio. Try again or use keyboard dictation.";
+      if (e.name !== "Error" || e.message.includes("unavailable")) {
+        const retry = el(status, "button", "Retry transcription");
+        retry.onclick = () => upload(blob);
+        el(status, "button", "Discard").onclick = () =>
+          status.replaceChildren();
+        setTimeout(() => {
+          if (retry.isConnected) status.replaceChildren();
+        }, 60000);
+      }
     } finally {
       release();
     }

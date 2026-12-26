@@ -114,7 +114,10 @@ const norm = (s) =>
     .toLowerCase()
     .replace(/[ _-]/g, "")
     .replace(/s$/, "")
-    .replace(/^milk$/, "dairy")
+    .replace(/^(milk|lactose)$/, "dairy")
+    .replace(/^soya$/, "soy")
+    .replace(/^(prawn|crab|shrimp)$/, "shellfish")
+    .replace(/^(almond|cashew|walnut|pistachio)$/, "treenut")
     .replace(/^groundnut$/, "peanut");
 function safe(d, diet, avoid) {
   return (
@@ -242,10 +245,11 @@ function run(u, name, args = {}) {
         "Unknown dish",
       );
       if (a.mode === "swap") {
-        check(cart[a.replace_id], "Missing original item");
+        check(Object.hasOwn(cart, a.replace_id), "Missing original item");
         delete cart[a.replace_id];
       }
       const q = a.quantity + (a.mode === "add" ? cart[d.id] || 0 : 0);
+      check(q <= 100, "Maximum quantity is 100");
       if (!q && !cart[d.id]) throw Error("Item not in cart");
       if (q) cart[d.id] = q;
       else delete cart[d.id];
@@ -276,6 +280,7 @@ function run(u, name, args = {}) {
     case "preview_order": {
       const s = summary(u);
       check(s.total, "Your cart is empty");
+      delete u.suggestion;
       u.preview = {
         confirmation_id: randomUUID(),
         expires_at: Date.now() + 300000,
@@ -307,6 +312,7 @@ function run(u, name, args = {}) {
       u.cart = {};
       delete u.preview;
       delete u.constraints;
+      delete u.suggestion;
       return o;
     }
     default: {
@@ -336,4 +342,4 @@ function run(u, name, args = {}) {
     }
   }
 }
-module.exports = { input, output, profile, run, check, restaurants };
+module.exports = { input, output, profile, run, check, restaurants, safe };

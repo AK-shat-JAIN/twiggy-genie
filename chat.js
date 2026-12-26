@@ -1,4 +1,4 @@
-const { run, restaurants, input } = require("./commerce");
+const { run, restaurants, input, safe } = require("./commerce");
 const dishes = require("./data/dishes.json");
 const names = [
   ...new Set(dishes.map((d) => d.name.split(" (")[0].toLowerCase())),
@@ -77,13 +77,36 @@ module.exports = async function chat(u, message, send) {
   const t = message
     .toLowerCase()
     .trim()
-    .replace(/[.!?]+$/, "");
+    .replace(/[.!?]+$/, "")
+    .replace(/(\d),(?=\d{3})/g, "$1")
+    .replace(/(\d+)\s*(?:rupees|rupaye|rs)?\s*ke (?:andar|neeche)/g, "under $1")
+    .replace(/\b(?:bina|mat daalna)\b/g, "without")
+    .replace(/\b(?:moongfali|mungfali|groundnuts?)\b/g, "peanut")
+    .replace(/\b(?:milk|lactose|doodh)\b/g, "dairy")
+    .replace(/\bsoya\b/g, "soy")
+    .replace(/\b(?:cashews?|almonds?|walnuts?)\b/g, "tree nut")
+    .replace(/\b(?:teekha|tikha|teekhi)\b/g, "spicy")
+    .replace(/\bkam mirch\b/g, "mild")
+    .replace(/\bdo kar do\b/g, "make it two");
   const call = (tool, args = {}) => {
     send({ tool, args });
     return run(u, tool, args);
   };
-  const cart = call("view_cart"),
-    last = cart.items.at(-1);
+  const cart = call("view_cart");
+  let last = cart.items.at(-1);
+  const target = t.match(
+    /^(?:swap|replace|delete|remove) (?:the )?(.+?)(?: for | with |$)/,
+  )?.[1];
+  if (target && !/^(it|that|last|item)$/.test(target)) {
+    const matches = cart.items.filter((d) =>
+      d.name.toLowerCase().includes(target),
+    );
+    if (matches.length !== 1) {
+      delete u.preview;
+      return "Which item in your cart should I change?";
+    }
+    last = matches[0];
+  }
   const preview = () => {
     const v = call("preview_order");
     u.preview.chat = true;
@@ -101,7 +124,7 @@ module.exports = async function chat(u, message, send) {
     );
   };
   if (/^(yes|haan|ha|yes please|confirm)$/.test(t)) {
-    if (!u.preview?.chat)
+    if (!u.preview?.chat || u.preview.expires_at <= Date.now())
       return last ? preview() : "What would you like to eat?";
     if (u.preview.requires_extra_confirmation && !u.preview.again) {
       u.preview.again = true;
@@ -144,12 +167,16 @@ module.exports = async function chat(u, message, send) {
     return preview();
   }
   const count = t.match(
-    /(?:order |make it |for |^)(\d+|two|do|three|one)\b/,
+    /(?:order |make it |quantity |for |^)(\d+|two|do|three|one)\b/,
   )?.[1];
   const quantity = Number(count) || { two: 2, do: 2, three: 3 }[count] || 1;
   const clarify = "What dish or cuisine should I look for?";
   if (/^make it |^quantity /.test(t) && count) {
     if (!last) return clarify;
+    if (cart.items.length > 1)
+      return "Which item should I change the quantity of?";
+    if (count === "0")
+      return "Should I remove this item? Say remove it to delete it.";
     if (
       cart.total + (quantity - last.quantity) * last.price >
       (u.constraints?.limit ?? Infinity)
@@ -161,7 +188,12 @@ module.exports = async function chat(u, message, send) {
   const swap = /swap|replace|less spicy|milder/.test(t);
   if (swap && !last) return clarify;
   const raw = swap ? t.split(/ for | with /).at(-1) : t;
-  const food = raw.replace("biryanis", "biryani");
+  const food = raw
+    .replace(
+      /(?:no |without |allergic to |avoid )(?:peanuts?|nuts?|dairy|gluten|eggs?|soy|shellfish|tree nuts?)/g,
+      "",
+    )
+    .replace("biryanis", "biryani");
   const query =
     names.find((n) => food.includes(n)) ||
     food.match(
@@ -180,22 +212,38 @@ module.exports = async function chat(u, message, send) {
   )
     return clarify;
   const ai = await interpret(raw, send);
+  if (t.match(/(?:under|below|budget|within|max|up to)\s*₹?0\b/))
+    return "No compatible match at ₹0. What is your budget?";
+
+  const less = /less spicy|milder/.test(t);
+  const explicitLimit = Number(
+    t.match(
+      /(?:under|below|budget|within|max(?:imum)?|up to|₹)(?!\s*\d+\s*min)\s*(?:rs\.?|inr|₹)?\s*(\d+)/,
+    )?.[1],
+  );
+
   const f = { ...u.constraints?.filters };
   const limit = Math.min(
     u.constraints?.limit ?? Infinity,
-    Number(t.match(/(?:under|below|budget|within|₹)\s*₹?(\d+)/)?.[1]) ||
-      u.p.budget,
+    explicitLimit || ai.max_price || u.p.budget,
+    u.p.budget,
   );
   const eta = Number(t.match(/(\d+)\s*min/)?.[1]) || ai.max_eta;
-  if (eta) f.max_eta = eta;
+  if (eta) f.max_eta = Math.min(eta, f.max_eta ?? Infinity);
   if (/jain/.test(t)) f.diet = "jain";
-  else if (/\bveg(etarian)?\b/.test(t) && !t.includes("non")) f.diet = "veg";
+  else if (
+    f.diet !== "jain" &&
+    /\bveg(etarian)?\b/.test(t) &&
+    !t.includes("non")
+  )
+    f.diet = "veg";
   f.exclude_allergens = [
     ...new Set([
       ...(f.exclude_allergens || []),
       ...[
         "peanut",
         "tree_nut",
+        "nut",
         "soy",
         "egg",
         "dairy",
@@ -212,6 +260,15 @@ module.exports = async function chat(u, message, send) {
       ),
     ]),
   ];
+  if (
+    cart.items.some(
+      (d) =>
+        (!swap || d.id !== last.id) &&
+        (!safe(d, f.diet || "nonveg", f.exclude_allergens) ||
+          d.eta_minutes > (f.max_eta ?? Infinity)),
+    )
+  )
+    return "Your current cart conflicts with those preferences. Which item should I remove?";
   const q = swap && !count ? last.quantity : quantity;
   const remaining =
     Math.min(limit, u.p.budget) -
@@ -230,23 +287,27 @@ module.exports = async function chat(u, message, send) {
     );
   const search = {
     ...f,
-    query: shop || query || (broad ? undefined : ai.query),
-    cuisine: cuisine || (broad ? undefined : ai.cuisine),
-    max_price: Math.min(remaining / q, ai.max_price ?? Infinity),
-    min_spice: /less spicy|milder/.test(t)
-      ? undefined
-      : /spicy|teekha|tikha/.test(t)
-        ? 4
-        : ai.min_spice,
-    max_spice: /less spicy|milder/.test(t)
+    query: shop || query || (broad || cuisine || less ? undefined : ai.query),
+    cuisine:
+      cuisine || (broad || query || shop || less ? undefined : ai.cuisine),
+    max_price: remaining / q,
+    min_spice:
+      less || /mild|not spicy/.test(t)
+        ? undefined
+        : /spicy|teekha|tikha/.test(t)
+          ? 4
+          : ai.min_spice,
+    max_spice: less
       ? last.spice_level - 1
-      : ai.max_spice,
+      : /mild|not spicy/.test(t)
+        ? 2
+        : ai.max_spice,
   };
   if (
     !search.query &&
     !search.cuisine &&
     !swap &&
-    !/spicy|teekha|tikha|lunch|dinner|breakfast|jain|veg|under|quick|minutes|healthy|khana/.test(
+    !/mild|spicy|teekha|tikha|lunch|dinner|breakfast|jain|veg|under|quick|minutes|healthy|khana/.test(
       t,
     )
   )
@@ -256,6 +317,33 @@ module.exports = async function chat(u, message, send) {
     (r) =>
       !last || (swap && cart.items.length === 1) || r.id === last.restaurant_id,
   );
+  if (!found && !swap && !shop && (query || cuisine) && remaining > 0) {
+    const alternatives = call("search_restaurants", {
+      ...search,
+      cuisine: undefined,
+      query: undefined,
+    }).restaurants;
+    const alternative = alternatives.find(
+      (r) => !last || r.id === last.restaurant_id,
+    );
+    if (alternative) {
+      const d = alternative.best_match;
+      u.suggestion = { id: d.id, q, f, limit };
+      return (
+        "No compatible match for " +
+        (query || cuisine) +
+        " in " +
+        u.p.city +
+        ". Would you like " +
+        q +
+        " × " +
+        d.name +
+        " for ₹" +
+        d.price * q +
+        " instead? Say “add it” to review."
+      );
+    }
+  }
   if (!found)
     return (
       "No compatible match within ₹" +
