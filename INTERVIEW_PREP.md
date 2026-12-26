@@ -9,5 +9,5 @@
 ## Three-line submission draft
 
 Twiggy Genie finds meals across six Indian cities, checks dietary restrictions and previews orders before checkout.
-A Node.js service shares eight typed MCP tools between external assistants and a streaming web chat, with PostgreSQL storage and optional Gemini search.
+A Node.js service shares eight typed MCP tools between external assistants and a streaming web chat, with private Vercel Blob storage and optional Gemini search.
 Next I’d improve affordable substitutions, expand multilingual tests and add group carts.

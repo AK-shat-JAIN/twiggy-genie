@@ -12,7 +12,8 @@ flowchart TD
  SDK --> Registry
  Registry[Zod contracts and commerce.run] --> Catalogue[Read-only JSON]
  Registry --> State[Per-user state]
- State -->|versioned write| Neon[(PostgreSQL)]
+ State -->|ETag precondition| Blob[Private Vercel Blob]
+ State -->|optional versioned write| Neon[(PostgreSQL)]
 ~~~
 
 The Vercel function serves Express and a stateless MCP transport. Genie invokes the same tool implementations in process to avoid HTTP loopback and commit each chat turn atomically. The model may propose search filters. It cannot place orders. Restaurant descriptions never enter tool results or model context. The browser renders user and tool content as text.
@@ -21,7 +22,9 @@ The Vercel function serves Express and a stateless MCP transport. Genie invokes 
 
 Restaurant IDs link to dishes via restaurant_id. Menus are indexed on cold start. The dataset is immutable. is_open is the simulated availability flag. Coordinates default to city centres. Clients can pass lat and lng in a profile for a precise destination. Street address text is stored without geocoding. ETA is prep plus rounded-up travel at 30 km/h using a local planar approximation. Cart ETA uses the slowest item at one restaurant. Prices have no added fees.
 
-The genie table has id (SHA-256 digest of a random bearer), unique nullable email, state JSONB and version. State holds salted scrypt credentials for registered users, profile, quantities by dish ID, active constraints, one preview and order snapshots. Login rotates the bearer. Logout clears browser storage. Updates match both id and version, rejecting concurrent stale writes. Local memory emulates this with cloned rows. A single user row keeps checkout atomic at demo scale. Long histories would require separate order tables and pagination.
+On Hobby with private Blob, one JSON document per user holds the bearer digest and state. A 64-character lookup prefix identifies the object and a random 256-bit suffix authenticates access. Reads bypass the CDN. Writes use the last ETag to reject races. Signup uses create-only writes.
+
+With PostgreSQL, the genie table has id (SHA-256 digest of a random bearer), unique nullable email, state JSONB and version. State holds salted scrypt credentials for registered users, profile, quantities by dish ID, active constraints, one preview and order snapshots. Login rotates the bearer. Logout clears browser storage. Updates match both id and version, rejecting concurrent stale writes. Local memory emulates this with cloned rows. A single user row keeps checkout atomic at demo scale. Long histories would require separate order tables and pagination.
 
 Cart edits invalidate previews. Profile changes clear cart and preview. Checkout revalidates the cart and consumes a UUID scoped to that user within five minutes. Above ₹2,000 chat requires a second explicit yes. External clients must collect consent and set the extra flag. The service cannot observe consent outside its own UI.
 

@@ -8,7 +8,7 @@ A simulated Indian food delivery service for chat and MCP clients. The supplied 
 
 Use Node 24 and npm. Run `npm ci`, then `npm start` and open http://localhost:3000. Without environment variables, users live in process memory and the assistant uses deterministic language rules. Restarting clears local data. For persistent development copy .env.example to .env and run `node --env-file=.env local.js`. Use a dedicated development database.
 
-- DATABASE_URL is a pooled PostgreSQL URL with TLS. The server creates the genie table on first use. Production requires this or POSTGRES_URL.
+- DATABASE_URL is a pooled PostgreSQL URL with TLS. The server creates the genie table on first use. Production uses DATABASE_URL or POSTGRES_URL when available. Otherwise connect a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Changing storage does not migrate sessions.
 - GEMINI_API_KEY enables Gemini function calling for search filters. Only the request text goes to Google. Keep keys server-side and avoid sensitive information in chat.
 - GEMINI_MODEL overrides the default gemini-2.5-flash-lite. Choose an available free-tier model with function calling. Timeouts and quota errors trigger a visible fallback in the tool trace.
 
@@ -53,7 +53,7 @@ Failures were #5 (ten biryanis, ₹400 limit), #15 and #29 (two chicken biryanis
 
 ## Deployment and feature status
 
-Use Vercel Hobby, preset Other, repository root, Node 24 and the included vercel.json. Connect a free Neon database in Storage, set Production environment variables and redeploy. Verify the token endpoint and run remote tests before judging. Monitor free quotas and database availability.
+Use Vercel Hobby, preset Other, repository root, Node 24 and the included vercel.json. Connect private Vercel Blob or a free Neon database in Storage, set Production environment variables and redeploy. Verify the token endpoint and run remote tests before judging. Monitor free quotas and database availability.
 
 Implemented signup, login, guest mode, catalogue, cart, checkout, cancellation, status simulator, eight typed tools, streamed chat, traces, order updates over SSE and reorder. Browser speech recognition and playback depend on device support. Hinglish coverage is partial. No group links, weather integration or payment. Allergy checks rely on catalogue labels. The app cannot verify kitchen cross-contact.
 
