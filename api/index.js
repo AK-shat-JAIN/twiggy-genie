@@ -42,7 +42,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
           ),
         "Invalid login",
       );
-      const token = crypto.randomBytes(32).toString("hex");
+      const token = require("../store").issue(email);
       await save(row, token);
       return res.json({ token });
     }
@@ -56,7 +56,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
 });
 app.use(async (req, res, next) => {
   const token = req.headers.authorization?.match(
-    /^Bearer ([a-f0-9]{64})$/i,
+    /^Bearer ((?:[a-f0-9]{64}){1,2})$/i,
   )?.[1];
   const row = token && (await read(token));
   if (!row) return res.status(401).json({ error: "Bearer token required" });
