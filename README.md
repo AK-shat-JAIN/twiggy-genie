@@ -10,7 +10,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm start` and open http://localhost:30
 
 - DATABASE_URL is a pooled PostgreSQL URL with TLS. The server creates the genie table on first use. Production uses DATABASE_URL or POSTGRES_URL when available. Otherwise connect a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Changing storage does not migrate sessions.
 - GEMINI_API_KEY enables Gemini function calling for search filters. Only the request text goes to Google. Keep keys server-side and avoid sensitive information in chat.
-- GEMINI_MODEL overrides the default gemini-2.5-flash-lite. Choose an available free-tier model with function calling. Timeouts and quota errors trigger a visible fallback in the tool trace.
+- GEMINI_MODEL overrides the default gemini-3.1-flash-lite. Choose an available free-tier model with function calling. Timeouts and quota errors trigger a visible fallback in the tool trace.
 
 **Test login** — open a private window for a fresh guest (Bengaluru, vegetarian, ₹500). To test login, use Sign in → Sign up with your own test email and a unique password of at least eight characters, then log out and back in. No shared password. Edit profile before filling your bag. Profile changes reset the cart.
 

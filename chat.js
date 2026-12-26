@@ -6,7 +6,7 @@ const names = [
 async function interpret(text, send) {
   if (!process.env.GEMINI_API_KEY) return {};
   try {
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" +
         model +
@@ -58,7 +58,14 @@ async function interpret(text, send) {
       },
     );
     const data = await r.json();
-    const args = data.candidates[0].content.parts[0].functionCall.args;
+    if (!r.ok) {
+      send({
+        note: "Gemini HTTP " + r.status + ". Using local language rules",
+      });
+      return {};
+    }
+    const args = data.candidates[0].content.parts.find((p) => p.functionCall)
+      .functionCall.args;
     send({ usage: data.usageMetadata });
     return input.search_restaurants.parse(args);
   } catch {
