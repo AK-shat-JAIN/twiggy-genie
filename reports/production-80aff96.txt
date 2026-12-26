@@ -1,0 +1,50 @@
+1 PASS Sweet Corner 85 · 1 × Mysore Masala Dosa (Regular) · ₹272 · 17 min. Place this order? Reply yes to confirm.
+2 PASS Tadka Co 86 · 1 × Sprouts Chaat (Special) · ₹483 · 26 min. Place this order? Reply yes to confirm.
+3 PASS No compatible match for prawn curry in Chennai. Would you like 1 × Egg Biryani (Large) for ₹272 instead? Say “add it” to review.
+4 PASS What dish or cuisine should I look for?
+5 FAIL No compatible match within ₹400 for 10 serving(s) in Pune. Would you like a different dish?
+6 PASS No compatible match within ₹500 for 1 serving(s) in Bengaluru. Would you like a different dish?
+7 FAIL No compatible match within ₹350 for 1 serving(s) in Bengaluru. Would you like a different dish?
+8 PASS Masala Cafe 68 · 2 × Hyderabadi Chicken Biryani · ₹462 · 32 min. Place this order? Reply yes to confirm.
+9 PASS Tadka Co 57 · 1 × Millet Khichdi (Special) · ₹270 · 24 min. Place this order? Reply yes to confirm.
+10 PASS No compatible match for Chinese in Hyderabad. Would you like 1 × Masala Dosa (Large) for ₹409 instead? Say “add it” to review.
+11 PASS What dish or cuisine should I look for?
+12 PASS No compatible match for egg fried rice in Chennai. Would you like 1 × Chettinad Chicken for ₹409 instead? Say “add it” to review.
+13 PASS Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 20 min. Place this order? Reply yes to confirm.
+14 FAIL No compatible match within ₹350 for 1 serving(s) in Mumbai. Would you like a different dish?
+15 FAIL No compatible match for chicken biryani in Delhi. Would you like 2 × Chilli Paneer for ₹368 instead? Say “add it” to review.
+16 PASS Spice House 94 · 1 × Millet Khichdi · ₹322 · 33 min. Place this order? Reply yes to confirm.
+17 PASS No compatible match for Chinese in Pune. Would you like 1 × Idli Sambar (Regular) for ₹286 instead? Say “add it” to review.
+18 PASS What dish or cuisine should I look for?
+19 PASS No compatible match for egg fried rice in Bengaluru. Would you like 1 × Idli Sambar (Combo) for ₹343 instead? Say “add it” to review.
+20 FAIL No compatible match for Desserts in Mumbai. Would you like 1 × Pani Puri for ₹136 instead? Say “add it” to review.
+21 FAIL No compatible match within ₹350 for 1 serving(s) in Delhi. Would you like a different dish?
+22 PASS Royal Corner 4 · 2 × Hyderabadi Chicken Biryani (Combo) · ₹456 · 43 min. Place this order? Reply yes to confirm.
+23 PASS Tadka Junction 29 · 1 × Idli Sambar (Regular) · ₹286 · 20 min. Place this order? Reply yes to confirm.
+24 PASS No compatible match for Chinese in Chennai. Would you like 1 × Masala Dosa (Large) for ₹341 instead? Say “add it” to review.
+25 PASS What dish or cuisine should I look for?
+26 PASS No compatible match for egg fried rice in Mumbai. Would you like 1 × Veg Dum Biryani (Combo) for ₹343 instead? Say “add it” to review.
+27 PASS Sweet Co 111 · 1 × Gulab Jamun (Large) · ₹126 · 32 min. Place this order? Reply yes to confirm.
+28 PASS Spice House 94 · 1 × Millet Khichdi · ₹322 · 33 min. Place this order? Reply yes to confirm.
+29 FAIL No compatible match for chicken biryani in Pune. Would you like 2 × Egg Fried Rice for ₹456 instead? Say “add it” to review.
+30 PASS Green Express 30 · 1 × Sprouts Chaat (Large) · ₹338 · 28 min. Place this order? Reply yes to confirm.
+31 PASS No compatible match for Chinese in Bengaluru. Would you like 1 × Idli Sambar (Combo) for ₹343 instead? Say “add it” to review.
+32 PASS What dish or cuisine should I look for?
+33 PASS No compatible match for egg fried rice in Delhi. Would you like 1 × Chilli Paneer for ₹184 instead? Say “add it” to review.
+34 FAIL No compatible match within ₹150 for 1 serving(s) in Hyderabad. Would you like a different dish?
+35 FAIL No compatible match within ₹350 for 1 serving(s) in Pune. Would you like a different dish?
+36 PASS Sweet Kitchen 36 · 2 × Hyderabadi Chicken Biryani (Combo) · ₹456 · 43 min. Place this order? Reply yes to confirm.
+37 PASS Chaat Hub 1 · 1 × Idli Sambar (Combo) · ₹343 · 42 min. Place this order? Reply yes to confirm.
+38 PASS No compatible match for Chinese in Mumbai. Would you like 1 × Veg Dum Biryani (Combo) for ₹343 instead? Say “add it” to review.
+39 PASS What dish or cuisine should I look for?
+40 PASS No compatible match for egg fried rice in Hyderabad. Would you like 1 × Chettinad Chicken for ₹341 instead? Say “add it” to review.
+{
+  passed: 31,
+  gemini: 26,
+  fallback: 8,
+  violations: 0,
+  calls: 3.225,
+  ms: 2492,
+  tokens: 3682,
+  costUSD: '0 estimated on free tier, verify provider billing'
+}
