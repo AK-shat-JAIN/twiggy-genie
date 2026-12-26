@@ -51,7 +51,8 @@ const server = app.listen(0, async () => {
         d.restaurant_id === "R001" &&
         d.allergens.includes("gluten"),
     );
-    if (gluten) await b("add_to_cart", { dish_id: gluten.id }, true);
+    assert(gluten);
+    await b("add_to_cart", { dish_id: gluten.id }, true);
     await a("add_to_cart", { dish_id });
     assert.equal((await b("view_cart")).total, 0);
     const stale = await a("preview_order");

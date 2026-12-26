@@ -310,3 +310,13 @@ select {
 #mic svg {
   vertical-align: middle;
 }
+.metadata {
+  font-size: 12px;
+  color: #6c695c;
+  margin: -6px 0 22px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

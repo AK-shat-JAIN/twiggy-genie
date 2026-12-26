@@ -276,7 +276,7 @@ module.exports = async function chat(u, message, send) {
     (swap ? last.price * last.quantity : 0);
   // A broad craving is a filter, never a literal dish-name substring.
   const broad =
-    /^(something |order something )?(spicy|teekha|tikha|light|vegetarian|veg|jain|healthy|quick|mild)\b/.test(
+    /^(a |an |some |something |order |order something |get me a |mujhe )?(spicy|teekha|tikha|light|vegetarian|veg|jain|healthy|quick|mild)\b/.test(
       food,
     ) &&
     !query &&

@@ -11,6 +11,11 @@ const { read, save, create } = require("../store"),
   chat = require("../chat");
 const derive = require("util").promisify(crypto.scrypt);
 app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+  });
   if (req.path === "/api/index" && typeof req.query.route === "string")
     req.url = "/" + req.query.route;
   next();
@@ -168,14 +173,22 @@ app.post("/api/chat", async (req, res) => {
   res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
   res.flushHeaders();
   const send = (x) => res.write("data: " + JSON.stringify(x) + "\n\n");
+  const initial = structuredClone(req.row.state);
+  let committed = false;
   try {
     const reply = await chat(req.row.state, message, send);
     await save(req.row);
+    committed = true;
     for (const word of reply.match(/\S+\s*/g) || []) {
       send({ word });
       await new Promise((r) => setTimeout(r, 12));
     }
   } catch (e) {
+    // Discard partial edits but never leave a stale consent prompt after a failed edit.
+    if (!committed && initial.preview) {
+      delete initial.preview;
+      await save({ ...req.row, state: initial }).catch(() => {});
+    }
     send({ word: errorText(e) });
   }
   res.end();
@@ -183,7 +196,12 @@ app.post("/api/chat", async (req, res) => {
 app.post("/api/:tool", async (req, res) => {
   check(Object.hasOwn(input, req.params.tool), "Unknown tool");
   const result = run(req.row.state, req.params.tool, req.body);
-  await save(req.row);
+  if (
+    ["add_to_cart", "preview_order", "place_order", "cancel_order"].includes(
+      req.params.tool,
+    )
+  )
+    await save(req.row);
   res.json(result);
 });
 function errorText(e) {

@@ -24,9 +24,26 @@ function el(parent, tag, text, cls = "") {
   parent.append(node);
   return node;
 }
+const hour = Number(
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date()),
+);
+const meal =
+  hour < 5
+    ? ["Late bite", "Suggest a mild snack under ₹250"]
+    : hour < 11
+      ? ["Breakfast", "Suggest a South Indian breakfast under ₹300"]
+      : hour < 16
+        ? ["Lunch", "Suggest a healthy lunch under ₹350"]
+        : hour < 19
+          ? ["Snack time", "Suggest street food under ₹250"]
+          : ["Dinner", "Suggest a healthy dinner under ₹400"];
 for (const [title, id, prompt] of [
   ["Spicy picks", "1512058564366-18510be2db19", "Something spicy under ₹300"],
-  ["Fresh & light", "1546069901-ba9599a7e63c", "Healthy lunch"],
+  [meal[0], "1546069901-ba9599a7e63c", meal[1]],
   ["Street food", "1601050690597-df0568f70950", "Street food under ₹250"],
 ]) {
   const b = el($("cards"), "button", "");
@@ -63,6 +80,18 @@ async function refresh() {
     for (const d of c.items) {
       const line = el(a, "div", "", "line");
       el(line, "b", d.name + " · ₹" + d.price);
+      el(
+        a,
+        "div",
+        d.veg_type.toUpperCase() +
+          " · Spice " +
+          d.spice_level +
+          "/5 · " +
+          (d.allergens.length
+            ? "Contains " + d.allergens.join(", ").replaceAll("_", " ")
+            : "No listed allergens"),
+        "metadata",
+      );
       for (const delta of [-1, 1]) {
         if (delta === 1) el(line, "span", d.quantity);
         el(line, "button", delta === 1 ? "+" : "−").onclick = async () => {
@@ -73,6 +102,9 @@ async function refresh() {
               dish_id: d.id,
               quantity: d.quantity + delta,
             });
+            document
+              .querySelectorAll(".actions")
+              .forEach((node) => node.remove());
             await refresh();
           } catch (e) {
             bubble(e.message);
@@ -111,6 +143,7 @@ async function ask(message) {
   )
     return;
   $("voiceStatus").textContent = "";
+  document.querySelectorAll(".actions").forEach((node) => node.remove());
   busy = true;
   $("msg").value = "";
   $("intro").hidden = true;
@@ -148,6 +181,18 @@ async function ask(message) {
     if (spoken)
       speechSynthesis.speak(new SpeechSynthesisUtterance(answer.textContent));
     await refresh();
+    if (answer.textContent.includes("Reply yes")) {
+      const buttons = el(answer, "div", "", "actions");
+      for (const choice of ["Yes", "No"]) {
+        el(buttons, "button", choice, choice === "Yes" ? "hot" : "").onclick =
+          () => {
+            if (!busy) ask(choice);
+          };
+      }
+    } else if (answer.textContent.includes("“add it”")) {
+      el(el(answer, "div", "", "actions"), "button", "Add it", "hot").onclick =
+        () => ask("add it");
+    }
   } catch (e) {
     answer.textContent = e.message;
   } finally {

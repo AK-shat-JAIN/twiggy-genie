@@ -172,7 +172,7 @@ function menu(p, r, f) {
         (!f.veg || d.veg_type === "veg") &&
         d.price <= Math.min(p.budget, f.max_price ?? Infinity) &&
         d.eta_minutes <= (f.max_eta_minutes ?? f.max_eta ?? Infinity) &&
-        d.spice_level >= (f.min_spice ?? 1) &&
+        d.spice_level >= (f.min_spice ?? 0) &&
         d.spice_level <= (f.max_spice ?? 5) &&
         d.rating >= (f.min_rating ?? 0) &&
         (!f.query ||
